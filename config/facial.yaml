@@ -1,0 +1,39 @@
+mediapipe:
+  model_path: "models/facial/weights/face_landmarker.task"
+  min_face_detection_confidence: 0.5
+  min_face_presence_confidence: 0.5
+  min_tracking_confidence: 0.5
+
+features:
+  names: ["EAR", "MAR", "PERCLOS", "Pitch", "Yaw", "Roll"]
+  num_features: 6
+  perclos_window: 90          # ~3 seconds at 30 FPS
+  ear_closed_threshold: 0.21
+
+sequence:
+  window_size: 60             # 60 frames (~2 seconds at 30 FPS)
+  step_size: 15               # Sliding window stride
+
+classes:
+  0: "Alert"
+  1: "Fatigued"
+  2: "Drowsy"
+  3: "Distracted"
+
+compliance_integrity:
+  missing_driver_frames: 45   # ~1.5 seconds without a detected face -> Driver Missing
+  min_brightness: 25.0        # Mean grayscale intensity below this -> Camera Obstructed/Dark
+  blur_variance_thresh: 15.0  # Laplacian variance below this -> Camera Covered/Blurry
+
+training:
+  raw_data_dir: "data/datasets/facial"
+  processed_data_dir: "data/processed/facial"
+  checkpoints_dir: "models/facial/checkpoints"
+  weights_dir: "models/facial/weights"
+  metrics_dir: "data/outputs/metrics"
+  batch_size: 64
+  epochs: 40
+  learning_rate: 0.001
+  val_split: 0.2
+  random_seed: 42
+  candidate_models: ["gru", "lstm", "cnn1d", "transformer"]

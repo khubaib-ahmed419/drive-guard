@@ -1,0 +1,34 @@
+# Virtual & Conda environments (NEVER push)
+driveguard/
+venv/
+.venv/
+env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Raw datasets & heavy extracted tensors (keep folder structure only)
+data/datasets/
+data/processed/
+data/outputs/
+*.npz
+*.npy
+*.mp4
+*.avi
+*.mov
+*.zip
+
+# Keep trained inference artifacts so partners can run immediately
+!models/facial/best_model.pt
+!models/facial/scaler.pkl
+!models/facial/benchmark_results.json
+!models/facial/weights/face_landmarker.task
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,8 @@
+camera:
+  source: 0               # 0 = default laptop webcam (or pass an RTSP/IP URL or video file path)
+  width: 640
+  height: 480
+  fps: 30
+  flip_horizontal: true   # Mirror view for natural webcam testing
+  reconnect_attempts: 5
+  reconnect_delay_sec: 1.0
