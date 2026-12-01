@@ -155,7 +155,7 @@ class FacialStatePredictor:
 
         # Normalize live vector relative to training distribution center (EAR ~ 0.30, Pitch ~ 0, Yaw ~ 0)
         cal_vec = vec6.copy()
-        cal_vec[0] = vec6[0] * (0.30 / max(0.18, self.baseline_ear))
+        cal_vec[0] = vec6[0] / max(0.18, self.baseline_ear)
         cal_vec[3] = vec6[3] - self.baseline_pitch
         cal_vec[4] = vec6[4] - self.baseline_yaw
 

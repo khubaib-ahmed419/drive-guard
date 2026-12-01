@@ -120,7 +120,21 @@ def train_single_model(
             zero_division=0,
         )
     )
+    # 3-Class Operational Safety Evaluation (merging Fatigued[1] & Drowsy[2] -> Impaired[1])
+    map_3cls = np.array([0, 1, 1, 2])
+    y_true_3 = map_3cls[best_targets]
+    y_pred_3 = map_3cls[best_preds]
+    acc_3 = accuracy_score(y_true_3, y_pred_3)
+    f1_3 = f1_score(y_true_3, y_pred_3, average="macro", zero_division=0)
 
+    # Binary Safety Evaluation (Alert[0] vs. Unsafe[1,2,3])
+    y_true_bin = (best_targets > 0).astype(int)
+    y_pred_bin = (best_preds > 0).astype(int)
+    acc_bin = accuracy_score(y_true_bin, y_pred_bin)
+    f1_bin = f1_score(y_true_bin, y_pred_bin, average="macro", zero_division=0)
+
+    print(f"Operational 3-Class Safety -> Accuracy: {acc_3:.4f} | Macro-F1: {f1_3:.4f}")
+    print(f"Binary Safe vs. Unsafe     -> Accuracy: {acc_bin:.4f} | Macro-F1: {f1_bin:.4f}")
     return {
         "arch": arch,
         "val_accuracy": round(float(best_acc), 4),

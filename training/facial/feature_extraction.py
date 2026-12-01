@@ -28,10 +28,21 @@ def _init_worker(config_path: str):
     _WORKER_EXTRACTOR = FacialFeatureExtractor(config_path=config_path)
 
 
-def _extract_video(video_path: str, frame_stride: int = 6, max_frames: int = 900) -> np.ndarray:
+def _extract_video(
+    video_path: str,
+    frame_stride: int = 10,
+    max_frames: int = 1200,
+    skip_initial_frames: int = 1800,
+) -> np.ndarray:
     cap = cv2.VideoCapture(video_path)
     if not cap.isOpened():
         return np.empty((0, 6), dtype=np.float32)
+
+    total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    # UTA-RLDD videos are ~10 mins (~18,000 frames); skip initial 60s warmup
+    start_frame = skip_initial_frames if total_frames > 9000 else 0
+    if start_frame > 0:
+        cap.set(cv2.CAP_PROP_POS_FRAMES, start_frame)
 
     _WORKER_EXTRACTOR.reset()
     vectors = []
@@ -89,7 +100,7 @@ def _process_one(item: dict, seq_dir_str: str) -> dict | None:
         num_frames = int(data["features"].shape[0])
     else:
         if item["source_type"] == "video":
-            feats_arr = _extract_video(item["paths"][0], frame_stride=6, max_frames=900)
+            feats_arr = _extract_video(item["paths"][0], frame_stride=10, max_frames=1200, skip_initial_frames=1800)
         else:
             stride = 1 if item["dataset"] == "DrivFace" else 2
             feats_arr = _extract_images(item["paths"], frame_stride=stride)
