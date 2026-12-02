@@ -1,42 +1,42 @@
 {
   "winner": {
     "arch": "gru",
-    "val_accuracy": 0.5236,
-    "val_macro_f1": 0.5896,
-    "latency_ms": 11.2523,
+    "val_accuracy": 0.6796,
+    "val_macro_f1": 0.7231,
+    "latency_ms": 10.5265,
     "params": 28804,
     "checkpoint": "models\\facial\\gru_best.pt"
   },
   "all_models": [
     {
       "arch": "gru",
-      "val_accuracy": 0.5236,
-      "val_macro_f1": 0.5896,
-      "latency_ms": 11.2523,
+      "val_accuracy": 0.6796,
+      "val_macro_f1": 0.7231,
+      "latency_ms": 10.5265,
       "params": 28804,
       "checkpoint": "models\\facial\\gru_best.pt"
     },
     {
       "arch": "lstm",
-      "val_accuracy": 0.5041,
-      "val_macro_f1": 0.5696,
-      "latency_ms": 2.3152,
+      "val_accuracy": 0.6653,
+      "val_macro_f1": 0.7137,
+      "latency_ms": 2.045,
       "params": 38276,
       "checkpoint": "models\\facial\\lstm_best.pt"
     },
     {
       "arch": "cnn1d",
-      "val_accuracy": 0.5126,
-      "val_macro_f1": 0.5761,
-      "latency_ms": 0.256,
+      "val_accuracy": 0.6704,
+      "val_macro_f1": 0.7153,
+      "latency_ms": 0.2768,
       "params": 9252,
       "checkpoint": "models\\facial\\cnn1d_best.pt"
     },
     {
       "arch": "transformer",
-      "val_accuracy": 0.5187,
-      "val_macro_f1": 0.5771,
-      "latency_ms": 1.0024,
+      "val_accuracy": 0.6192,
+      "val_macro_f1": 0.6287,
+      "latency_ms": 0.7712,
       "params": 17828,
       "checkpoint": "models\\facial\\transformer_best.pt"
     }
