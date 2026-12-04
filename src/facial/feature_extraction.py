@@ -7,7 +7,7 @@ import yaml
 class FacialFeatureExtractor:
     """
     Extracts the 6 behavioral features [EAR, MAR, PERCLOS, Pitch, Yaw, Roll]
-    from MediaPipe's 478 2D facial landmarks.
+    from MediaPipe's 478 2D facial landmarks using a time-windowed PERCLOS buffer.
     """
 
     # Standard MediaPipe FaceMesh landmark indices
@@ -38,13 +38,15 @@ class FacialFeatureExtractor:
         with open(config_path, "r", encoding="utf-8") as f:
             cfg = yaml.safe_load(f)["features"]
 
-        self.perclos_window = int(cfg["perclos_window"])
+        self.perclos_window_sec = float(cfg.get("perclos_window_sec", 3.0))
         self.ear_closed_threshold = float(cfg["ear_closed_threshold"])
-        self._eye_closed_history = deque(maxlen=self.perclos_window)
+        self._eye_closed_history: deque[tuple[float, int]] = deque()
+        self._fallback_step = 0
 
     def reset(self):
         """Resets rolling temporal buffers (call between separate videos/sessions)."""
         self._eye_closed_history.clear()
+        self._fallback_step = 0
 
     @staticmethod
     def _compute_ear(eye_pts: np.ndarray) -> float:
@@ -73,7 +75,6 @@ class FacialFeatureExtractor:
             return 0.0
         return float((v_left + v_center + v_right) / (3.0 * h))
 
-    
     def _compute_head_pose(
         self, landmarks: np.ndarray, frame_shape: tuple[int, int]
     ) -> tuple[float, float, float]:
@@ -122,13 +123,24 @@ class FacialFeatureExtractor:
         return pitch, yaw, roll
 
     def extract(
-        self, landmarks: np.ndarray, frame_shape: tuple[int, int]
+        self,
+        landmarks: np.ndarray,
+        frame_shape: tuple[int, int],
+        timestamp: float | None = None,
     ) -> dict[str, float]:
         """
         Computes all 6 features for a single detected face.
+        Args:
+            landmarks: (478, 2) array of facial landmark coordinates
+            frame_shape: (height, width) of the input frame
+            timestamp: Frame timestamp in seconds (ensures identical 3.0s PERCLOS across 5/30/40 FPS)
         Returns:
             dict with keys: EAR, MAR, PERCLOS, Pitch, Yaw, Roll, plus 'vector' (np.ndarray shape (6,))
         """
+        if timestamp is None:
+            timestamp = self._fallback_step * 0.20
+            self._fallback_step += 1
+
         left_ear = self._compute_ear(landmarks[self.LEFT_EYE_IDX])
         right_ear = self._compute_ear(landmarks[self.RIGHT_EYE_IDX])
         ear = (left_ear + right_ear) / 2.0
@@ -136,8 +148,16 @@ class FacialFeatureExtractor:
         mar = self._compute_mar(landmarks[self.MOUTH_IDX])
 
         is_closed = 1 if ear < self.ear_closed_threshold else 0
-        self._eye_closed_history.append(is_closed)
-        perclos = float(sum(self._eye_closed_history) / len(self._eye_closed_history))
+        self._eye_closed_history.append((timestamp, is_closed))
+
+        # Evict samples older than perclos_window_sec (3.0s regardless of FPS)
+        cutoff = timestamp - self.perclos_window_sec
+        while self._eye_closed_history and self._eye_closed_history[0][0] < cutoff:
+            self._eye_closed_history.popleft()
+
+        perclos = float(
+            sum(c for _, c in self._eye_closed_history) / max(1, len(self._eye_closed_history))
+        )
 
         pitch, yaw, roll = self._compute_head_pose(landmarks, frame_shape)
 
